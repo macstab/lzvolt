@@ -75,11 +75,12 @@ def main():
             write("decode_into", f"{name}-{choice}", bytes([choice]) + stream)
             into += 1
 
-        # decode_lz4 prefixes a little-endian u16 that the target scales by 97.
-        # Aim the declared length at the vector's real output size so the seed
-        # is close to self-consistent rather than nonsense.
+        # decode_lz4 prefixes a little-endian u16 that the target scales by
+        # BYTES_PER_STEP (4). Aim the declared length at the vector's real
+        # output size so the seed is close to self-consistent rather than
+        # nonsense; a multiple of 4 hits it exactly.
         out = unhex(rec.get("output", ""))
-        want = max(1, round(len(out) / 97)) if out else 1
+        want = max(1, round(len(out) / 4)) if out else 1
         write("decode_lz4", name, want.to_bytes(2, "little") + stream)
         lz4 += 1
 
