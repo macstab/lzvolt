@@ -33,6 +33,11 @@ jobs:
     name: fuzz ${{ matrix.target }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    # rust-toolchain.toml pins 1.85 and outranks rustup's default, so the
+    # nightly installed below is otherwise never used: cargo-fuzz no longer
+    # builds on 1.85, and fuzzing needs nightly's sanitizer flags anyway.
+    env:
+      RUSTUP_TOOLCHAIN: nightly
     strategy:
       fail-fast: false
       matrix:
